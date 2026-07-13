@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# DB
+*.sqlite3
+insightsales.db
+
+# Flask
+instance/
+.webassets-cache
+
+# Local uploads and logs
+uploads/
+logs/

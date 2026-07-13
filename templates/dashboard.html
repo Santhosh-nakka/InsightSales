@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<!-- Loading State -->
+<div id="dashboard-loader" class="flex flex-col items-center justify-center h-64">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+    <p class="text-gray-500 dark:text-gray-400">Crunching the numbers and generating insights...</p>
+</div>
+
+<!-- Dashboard Content (Hidden until data loads) -->
+<div id="dashboard-content" class="hidden space-y-6" data-dataset-id="{{ dataset_id }}">
+    
+    <!-- Filter & Action Bar -->
+    <div class="glass p-4 rounded-xl border border-white/10">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto" id="filter-container">
+                <div class="flex items-center space-x-2 text-sm text-gray-300 mr-2">
+                    <i class="fas fa-filter"></i> <span class="font-semibold text-white">Filters:</span>
+                </div>
+                <!-- Dropdowns will be populated by JS -->
+                <select id="filter-Year" class="text-sm bg-black/20 border border-white/20 text-white rounded-lg focus:ring-primary focus:border-primary block p-2"><option value="All">All Years</option></select>
+                <select id="filter-Region" class="text-sm bg-black/20 border border-white/20 text-white rounded-lg focus:ring-primary focus:border-primary block p-2"><option value="All">All Regions</option></select>
+                <select id="filter-Category" class="text-sm bg-black/20 border border-white/20 text-white rounded-lg focus:ring-primary focus:border-primary block p-2"><option value="All">All Categories</option></select>
+                <select id="filter-Segment" class="hidden lg:block text-sm bg-black/20 border border-white/20 text-white rounded-lg focus:ring-primary focus:border-primary p-2"><option value="All">All Segments</option></select>
+            </div>
+            
+            <div class="flex space-x-2 shrink-0">
+                <a href="/api/export/{{ dataset_id }}" class="text-sm px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded transition font-medium flex items-center">
+                    <i class="fas fa-download mr-1"></i> Data
+                </a>
+                <button id="export-pdf-btn" class="text-sm px-3 py-2 bg-primary hover:bg-indigo-700 text-white rounded transition font-medium flex items-center">
+                    <i class="fas fa-file-pdf mr-1"></i> PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Sales -->
+        <div class="glass p-6 rounded-xl flex flex-col">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-300 font-medium">Total Sales</p>
+                    <h3 class="text-2xl font-bold mt-1 text-white" id="kpi-sales">$0</h3>
+                </div>
+                <div class="p-2 bg-blue-500/20 text-blue-300 rounded-lg"><i class="fas fa-dollar-sign"></i></div>
+            </div>
+        </div>
+        <!-- Profit -->
+        <div class="glass p-6 rounded-xl flex flex-col">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-300 font-medium">Total Profit</p>
+                    <h3 class="text-2xl font-bold mt-1 text-white" id="kpi-profit">$0</h3>
+                </div>
+                <div class="p-2 bg-green-500/20 text-green-300 rounded-lg"><i class="fas fa-chart-line"></i></div>
+            </div>
+        </div>
+        <!-- Orders -->
+        <div class="glass p-6 rounded-xl flex flex-col">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-300 font-medium">Total Orders</p>
+                    <h3 class="text-2xl font-bold mt-1 text-white" id="kpi-orders">0</h3>
+                </div>
+                <div class="p-2 bg-purple-500/20 text-purple-300 rounded-lg"><i class="fas fa-shopping-cart"></i></div>
+            </div>
+        </div>
+        <!-- AOV -->
+        <div class="glass p-6 rounded-xl flex flex-col">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-sm text-gray-300 font-medium">Avg Order Value</p>
+                    <h3 class="text-2xl font-bold mt-1 text-white" id="kpi-aov">$0</h3>
+                </div>
+                <div class="p-2 bg-yellow-500/20 text-yellow-300 rounded-lg"><i class="fas fa-receipt"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dynamic Chart Explorer -->
+    <div class="glass rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-white/10 flex justify-between items-center bg-black/20">
+            <h3 class="text-lg font-bold text-white"><i class="fas fa-chart-pie text-indigo-400 mr-2"></i> Advanced Chart Explorer</h3>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-300 font-medium">Select Chart Type:</span>
+                <select id="chart-type-selector" class="text-sm bg-black/30 border border-white/20 text-white rounded-lg focus:ring-primary focus:border-primary block p-2 shadow-sm font-medium">
+                    <option value="line">Line (Trend)</option>
+                    <option value="forecast">Forecast (Predictive)</option>
+                    <option value="area">Area (Volume)</option>
+                    <option value="bar">Bar (Category)</option>
+                    <option value="pie">Pie (Region)</option>
+                    <option value="treemap">Treemap (Hierarchy)</option>
+                    <option value="heatmap">Heatmap (Density)</option>
+                    <option value="scatter">Scatter (Products)</option>
+                    <option value="rfm">Customer RFM Segments</option>
+                </select>
+            </div>
+        </div>
+        <div class="p-4 relative w-full h-[500px]">
+            <!-- Chart Container -->
+            <div id="main-dynamic-chart" class="w-full h-full"></div>
+        </div>
+    </div>
+
+    <!-- Smart Insights Panel -->
+    <div class="glass p-6 rounded-xl flex flex-col">
+        <h3 class="text-lg font-bold mb-4 flex items-center text-indigo-300">
+            <i class="fas fa-lightbulb text-yellow-400 mr-2"></i> Smart Insights & Recommendations
+        </h3>
+        <div class="flex-1 overflow-y-auto space-y-4 text-sm" id="insights-list">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
